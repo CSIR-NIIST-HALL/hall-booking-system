@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Employee Directory | CSIR-NIIST</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    *,*::before,*::after{box-sizing:border-box}
+    body{font-family:'DM Sans',sans-serif;background:#f0f2f7;color:#1a1f36;margin:0}
+    .topbar-emp{
+      background:linear-gradient(135deg,#1a1f36 0%,#004a99 60%,#1d4ed8 100%);
+      padding:22px 36px;color:#fff;
+      display:flex;align-items:center;justify-content:space-between;
+      margin-bottom:32px;position:relative;overflow:hidden;
+    }
+    .topbar-emp::after{content:'';position:absolute;right:-50px;top:-50px;
+      width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.05);pointer-events:none}
+    .topbar-emp h2{margin:0;font-size:1.4rem;font-weight:800;}
+    .topbar-emp p{margin:4px 0 0;font-size:.82rem;opacity:.65;}
+    .btn-back{background:rgba(255,255,255,.13);border:1.5px solid rgba(255,255,255,.25);
+      color:#fff;padding:9px 22px;border-radius:9px;font-size:.83rem;font-weight:600;
+      text-decoration:none;transition:all .2s;z-index:1;}
+    .btn-back:hover{background:rgba(255,255,255,.22);color:#fff;}
+
+    .card-box{background:#fff;border:1.5px solid #e8ecf4;border-radius:16px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.06);}
+    .card-head{background:#1a1f36;color:#fff;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;}
+    .card-head h5{margin:0;font-size:.95rem;font-weight:700;}
+
+    .form-label{font-size:.73rem;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:5px;}
+    .form-control{border:1.5px solid #e2e8f0;border-radius:9px;font-family:'DM Sans',sans-serif;font-size:.875rem;padding:9px 13px;transition:border-color .2s;width:100%;}
+    .form-control:focus{border-color:#004a99;outline:none;box-shadow:none;}
+    .btn-add-emp{width:100%;background:#004a99;color:#fff;border:none;border-radius:10px;
+      padding:11px;font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:700;
+      cursor:pointer;transition:background .15s;margin-top:4px;}
+    .btn-add-emp:hover{background:#003a7a;}
+
+    .emp-search{background:#f8faff;border:1.5px solid #e2e8f0;border-radius:9px;
+      padding:8px 14px 8px 38px;font-family:'DM Sans',sans-serif;font-size:.85rem;
+      outline:none;width:230px;transition:border-color .2s;}
+    .emp-search:focus{border-color:#004a99;}
+    .search-wrap{position:relative;}
+    .search-wrap i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#9ca3af;font-size:.82rem;}
+
+    table{width:100%;border-collapse:collapse;}
+    thead th{background:#f8faff;font-size:.72rem;font-weight:700;text-transform:uppercase;
+      letter-spacing:.07em;color:#6b7280;padding:12px 18px;border-bottom:1.5px solid #e8ecf4;}
+    tbody td{padding:13px 18px;font-size:.875rem;border-bottom:1px solid #f3f4f6;vertical-align:middle;}
+    tbody tr:hover td{background:#fafbff;}
+    tbody tr:last-child td{border-bottom:none;}
+
+    .emp-avatar{width:38px;height:38px;border-radius:50%;
+      background:linear-gradient(135deg,#004a99,#3b82f6);color:#fff;
+      display:flex;align-items:center;justify-content:center;
+      font-weight:800;font-size:.9rem;flex-shrink:0;}
+    .emp-name{font-weight:700;font-size:.9rem;color:#1a1f36;}
+    .emp-email{font-size:.75rem;color:#9ca3af;margin-top:1px;}
+    .badge-desig{background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe;
+      padding:3px 10px;border-radius:20px;font-size:.75rem;font-weight:600;}
+    .mono{font-family:'DM Mono',monospace;font-size:.8rem;color:#374151;}
+    .count-pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);
+      color:#fff;padding:2px 11px;border-radius:20px;font-size:.75rem;font-weight:700;}
+
+    .btn-edit{
+      display:inline-flex;align-items:center;gap:5px;
+      background:#eff6ff;color:#1d4ed8;border:1.5px solid #bfdbfe;
+      padding:6px 14px;border-radius:8px;font-size:.78rem;font-weight:700;
+      cursor:pointer;text-decoration:none;transition:all .15s;
+      font-family:'DM Sans',sans-serif;
+    }
+    .btn-edit:hover{background:#dbeafe;color:#1e40af;border-color:#93c5fd;}
+
+    .btn-del{
+      display:inline-flex;align-items:center;gap:5px;
+      background:#fef2f2;color:#dc2626;border:1.5px solid #fecaca;
+      padding:6px 14px;border-radius:8px;font-size:.78rem;font-weight:700;
+      cursor:pointer;text-decoration:none;transition:all .15s;
+      font-family:'DM Sans',sans-serif;
+    }
+    .btn-del:hover{background:#fee2e2;color:#b91c1c;border-color:#fca5a5;}
+
+    .modal-content{border-radius:16px;border:none;overflow:hidden;}
+    .modal-hdr{background:#1a1f36;color:#fff;padding:18px 24px;border:none;
+      display:flex;align-items:center;justify-content:space-between;}
+    .modal-hdr h5{margin:0;font-size:.95rem;font-weight:700;}
+    .modal-hdr .btn-close{filter:invert(1) opacity(.7);}
+    .modal-hdr .btn-close:hover{filter:invert(1);}
+
+    .empty-st{text-align:center;padding:52px 20px;color:#9ca3af;}
+    .empty-st i{font-size:2.5rem;opacity:.18;display:block;margin-bottom:14px;}
+    .empty-st p{font-weight:600;font-size:.9rem;}
+
+    .flash-box{border-radius:10px;padding:12px 16px;font-size:.875rem;font-weight:600;
+      margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+    .flash-success{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;}
+    .flash-danger{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;}
+    .flash-warning{background:#fffbeb;border:1px solid #fde68a;color:#92400e;}
+  </style>
+</head>
+<body>
+
+<div class="topbar-emp">
+  <div>
+    <h2><i class="fas fa-users me-2"></i> Employee Directory</h2>
+    <p>Manage NIIST staff records used for booking form autocomplete</p>
+  </div>
+  <a href="{{ url_for('admin_dashboard') }}" class="btn-back">
+    <i class="fas fa-arrow-left me-1"></i> Dashboard
+  </a>
+</div>
+
+<div class="container-fluid px-4 pb-5">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}{% for cat,msg in messages %}
+  <div class="flash-box flash-{{ cat }}">
+    <i class="fas {% if cat=='success' %}fa-check-circle{% elif cat=='danger' %}fa-exclamation-circle{% else %}fa-info-circle{% endif %}"></i>
+    {{ msg }}
+  </div>{% endfor %}{% endif %}{% endwith %}
+
+  <div class="row g-4">
+
+    <!-- ── ADD FORM ── -->
+    <div class="col-xl-4 col-lg-5">
+      <div class="card-box">
+        <div class="card-head">
+          <h5><i class="fas fa-user-plus me-2" style="color:#ffc107;"></i> Add New Employee</h5>
+        </div>
+        <div style="padding:24px;">
+          <form action="{{ url_for('add_employee') }}" method="POST">
+           
+            <div style="margin-bottom:14px;">
+              <label class="form-label">Full Name <span style="color:#ef4444;">*</span></label>
+              <input type="text" name="name" class="form-control" placeholder="Dr. A. Kumar" required>
+            </div>
+            <div style="margin-bottom:14px;">
+              <label class="form-label">Designation</label>
+              <input type="text" name="designation" class="form-control" placeholder="Senior Scientist">
+            </div>
+            <div style="margin-bottom:14px;">
+              <label class="form-label">Division / Department</label>
+              <input type="text" name="division" class="form-control" placeholder="ITSU">
+            </div>
+            <div style="margin-bottom:14px;">
+              <label class="form-label">Email</label>
+              <input type="email" name="email" class="form-control" placeholder="akumar@niist.res.in">
+            </div>
+            <div style="margin-bottom:20px;">
+              <label class="form-label">Contact Number</label>
+              <input type="text" name="contact_no" class="form-control" placeholder="9400000000">
+            </div>
+            <button type="submit" class="btn-add-emp">
+              <i class="fas fa-plus me-2"></i> ADD EMPLOYEE
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TABLE ── -->
+    <div class="col-xl-8 col-lg-7">
+      <div class="card-box">
+        <div class="card-head">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <h5 style="margin:0;"><i class="fas fa-list me-2" style="color:#ffc107;"></i> All Employees</h5>
+            <span class="count-pill">{{ employees|length }}</span>
+          </div>
+          <div class="search-wrap">
+            <i class="fas fa-search"></i>
+            <input type="text" id="empSearch" class="emp-search" placeholder="Search name, division...">
+          </div>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table id="empTable">
+            <thead>
+              <tr>
+                <th style="padding-left:20px;">Name</th>
+                <th>Designation</th>
+                <th>Division</th>
+                <th>Contact</th>
+                <th style="text-align:center;padding-right:20px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+            {% for emp in employees %}
+            <tr>
+              <td style="padding-left:20px;">
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <div class="emp-avatar">{{ emp.name[0]|upper }}</div>
+                  <div>
+                    <div class="emp-name">{{ emp.name }}</div>
+                    <div class="emp-email">{{ emp.email or '' }}</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                {% if emp.designation %}
+                <span class="badge-desig">{{ emp.designation }}</span>
+                {% else %}<span style="color:#d1d5db;">—</span>{% endif %}
+              </td>
+              <td style="font-size:.875rem;color:#374151;">{{ emp.division or '—' }}</td>
+              <td><span class="mono">{{ emp.contact_no or '—' }}</span></td>
+              <td style="text-align:center;padding-right:20px;">
+                <div style="display:flex;align-items:center;justify-content:center;gap:8px;">
+                  <button type="button" class="btn-edit"
+                          data-bs-toggle="modal"
+                          data-bs-target="#editEmp{{ emp.id }}">
+                    <i class="fas fa-pen"></i> Edit
+                  </button>
+                  <a href="{{ url_for('delete_employee', emp_id=emp.id) }}"
+                     class="btn-del"
+                     onclick="return confirm('Remove {{ emp.name }} from the directory?')">
+                    <i class="fas fa-trash-alt"></i> Delete
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5">
+              <div class="empty-st">
+                <i class="fas fa-users-slash"></i>
+                <p>No employees yet. Add one using the form on the left.</p>
+              </div>
+            </td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end row -->
+</div><!-- end container -->
+
+<!-- ============================================================
+     EDIT MODALS — MUST be outside the <table> or browser
+     strips the <div> tags and breaks the modal into letters.
+     ============================================================ -->
+{% for emp in employees %}
+<div class="modal fade" id="editEmp{{ emp.id }}" tabindex="-1"
+     aria-labelledby="editLabel{{ emp.id }}" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form action="{{ url_for('edit_employee', emp_id=emp.id) }}" method="POST" class="modal-content">
+    
+      <div class="modal-hdr">
+        <h5 id="editLabel{{ emp.id }}">
+          <i class="fas fa-user-edit me-2"></i> Edit — {{ emp.name }}
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" style="padding:24px;">
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label">Full Name</label>
+            <input type="text" name="name" class="form-control" value="{{ emp.name }}" required>
+          </div>
+          <div class="col-6">
+            <label class="form-label">Designation</label>
+            <input type="text" name="designation" class="form-control" value="{{ emp.designation or '' }}">
+          </div>
+          <div class="col-6">
+            <label class="form-label">Division</label>
+            <input type="text" name="division" class="form-control" value="{{ emp.division or '' }}">
+          </div>
+          <div class="col-6">
+            <label class="form-label">Email</label>
+            <input type="email" name="email" class="form-control" value="{{ emp.email or '' }}">
+          </div>
+          <div class="col-6">
+            <label class="form-label">Contact</label>
+            <input type="text" name="contact_no" class="form-control" value="{{ emp.contact_no or '' }}">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="border:none;padding:0 24px 22px;">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal"
+                style="border-radius:9px;font-family:'DM Sans',sans-serif;">Cancel</button>
+        <button type="submit" style="background:#004a99;color:#fff;border:none;
+                border-radius:9px;padding:9px 24px;font-family:'DM Sans',sans-serif;
+                font-weight:700;cursor:pointer;">
+          Save Changes
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endfor %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+document.getElementById("empSearch").addEventListener("input", function(){
+  var q = this.value.toLowerCase();
+  document.querySelectorAll("#empTable tbody tr").forEach(function(row){
+    if (!row.querySelector("td")) return;
+    row.style.display = row.textContent.toLowerCase().includes(q) ? "" : "none";
+  });
+});
+</script>
+</body>
+</html>

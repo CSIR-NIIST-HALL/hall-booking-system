@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Halls - NIIST</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/all.min.css">
+    <style>
+        body { background-color: #f8f9fa; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .card { border: none; border-radius: 10px; }
+        .card-header { border-radius: 10px 10px 0 0 !important; font-weight: 600; }
+        .fac-badge {
+            background-color: #e9ecef; color: #495057; border: 1px solid #dee2e6;
+            padding: 5px 10px; border-radius: 20px; display: inline-flex;
+            align-items: center; font-size: 0.85rem; margin: 2px;
+        }
+        .fac-badge a { color: #dc3545; margin-left: 8px; text-decoration: none; font-weight: bold; }
+        .fac-badge a:hover { color: #a71d2a; }
+    </style>
+</head>
+<body>
+<div class="container mt-5">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}{% for category, message in messages %}
+    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}{% endif %}{% endwith %}
+
+    <div class="card shadow">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
+            <h4 class="mb-0"><i class="fas fa-university me-2"></i> Manage Halls & Facilities</h4>
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-sm btn-outline-light">Back to Dashboard</a>
+        </div>
+        <div class="card-body p-4">
+            <form action="{{ url_for('manage_halls') }}" method="POST" class="row g-3 mb-5 border-bottom pb-4">
+                <div class="col-md-8">
+                    <label class="form-label fw-bold">Hall Name</label>
+                    <input type="text" name="hall_name" class="form-control" placeholder="e.g. Raman Hall" required>
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <button type="submit" name="add_hall" class="btn btn-primary w-100 fw-bold">
+                        <i class="fas fa-plus me-2"></i>ADD NEW HALL
+                    </button>
+                </div>
+            </form>
+         
+            <div class="table-responsive">
+                <table class="table table-hover align-middle border">
+                    <thead>
+                        <tr>
+                            <th style="width:25%;">Hall Name</th>
+                            <th style="width:60%;">Facilities & Event Types</th>
+                            <th style="width:15%;" class="text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for hall in halls %}
+                    <tr>
+                        <td><span class="fs-5 fw-bold text-dark">{{ hall.hall_name }}</span></td>
+                        <td>
+                            <div style="margin-bottom:10px;">
+                                {% for fac in hall.facilities %}
+                                <span class="fac-badge">
+                                    {{ fac.facility_name }}
+                                    <a href="{{ url_for('delete_facility', fid=fac.id) }}" title="Remove">&times;</a>
+                                </span>
+                                {% else %}
+                                <small style="color:#9ca3af;font-style:italic;">No facilities yet</small>
+                                {% endfor %}
+                            </div>
+
+                            <form action="{{ url_for('manage_halls') }}" method="POST" style="display:flex;gap:6px;max-width:280px;margin-bottom:14px;">
+                                <input type="hidden" name="hall_id" value="{{ hall.id }}">
+                                <input type="text" name="facility_name" placeholder="Add facility (e.g. Mic)" required
+                                       style="flex:1;padding:6px 10px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:.82rem;">
+                                <button type="submit" name="add_facility" value="1"
+                                        style="padding:6px 14px;background:#059669;color:#fff;border:none;border-radius:8px;font-size:.82rem;font-weight:700;cursor:pointer;">+ Add</button>
+                            </form>
+
+                            <div style="border-top:1px dashed #e2e8f0;padding-top:10px;margin-top:4px;">
+                                <p style="font-size:.72rem;font-weight:700;color:#9ca3af;text-transform:uppercase;
+                                          letter-spacing:.07em;margin:0 0 6px;">Event Types</p>
+                                <div style="margin-bottom:6px;">
+                                    {% for et in hall.event_types %}
+                                    <span style="display:inline-flex;align-items:center;gap:5px;background:#fef9c3;
+                                                 color:#713f12;border:1px solid #fde68a;padding:3px 10px 3px 12px;
+                                                 border-radius:20px;font-size:.78rem;font-weight:600;margin:2px;">
+                                        {{ et.event_type }}
+                                        <a href="{{ url_for('delete_event_type', etid=et.id) }}"
+                                           style="color:#d97706;text-decoration:none;">&times;</a>
+                                    </span>
+                                    {% else %}
+                                    <small style="color:#d1d5db;font-style:italic;">No event types yet</small>
+                                    {% endfor %}
+                                </div>
+
+                                <form action="{{ url_for('manage_halls') }}" method="POST" style="display:flex;gap:6px;max-width:280px;">
+                                    <input type="hidden" name="hall_id" value="{{ hall.id }}">
+                                    <input type="text" name="event_type_name" placeholder="e.g. Seminar, Workshop..." required
+                                           style="flex:1;padding:6px 10px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:.82rem;">
+                                    <button type="submit" name="add_event_type" value="1"
+                                            style="padding:6px 14px;background:#d97706;color:#fff;border:none;
+                                                   border-radius:8px;font-size:.82rem;font-weight:700;cursor:pointer;">+ Add</button>
+                                </form>
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            <a href="{{ url_for('delete_hall', hid=hall.id) }}"
+                               class="btn btn-outline-danger btn-sm"
+                               onclick="return confirm('WARNING: Deleting this hall will remove all its bookings. Proceed?')">
+                                <i class="fas fa-trash-alt me-1"></i> Delete
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

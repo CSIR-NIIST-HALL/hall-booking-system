@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hall Booking | CSIR-NIIST</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .autocomplete-wrapper { position: relative; }
+        #autocomplete-list {
+            position: absolute; top: 100%; left: 0; right: 0;
+            background: #fff; border: 1px solid #c8d6e5; border-top: none;
+            border-radius: 0 0 8px 8px; max-height: 220px; overflow-y: auto;
+            z-index: 9999; box-shadow: 0 6px 20px rgba(0,0,0,.12); display: none;
+        }
+        #autocomplete-list .ac-item {
+            padding: 10px 14px; cursor: pointer;
+            border-bottom: 1px solid #f1f3f5; transition: background .15s;
+        }
+        #autocomplete-list .ac-item:last-child { border-bottom: none; }
+        #autocomplete-list .ac-item:hover,
+        #autocomplete-list .ac-item.active { background: #e8f0fe; }
+        #autocomplete-list .ac-item strong { color: #004a99; font-size: .95rem; }
+        #autocomplete-list .ac-item small  { color: #666; font-size: .8rem; }
+        #autocomplete-list .ac-manual {
+            padding: 9px 14px; color: #888; font-size: .82rem;
+            background: #f8f9fa; border-top: 1px dashed #dee2e6;
+        }
+        .indenter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+        @media (max-width: 600px) { .indenter-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<div class="topbar">
+    <div class="topbar-inner">
+        <div class="logo-box">
+            <img src="{{ url_for('static', filename='IMAGES/csir_logo.png') }}" class="logo" alt="CSIR Logo">
+        </div>
+        <div class="title-block">
+            <h1 class="main-title">CSIR - National Institute for Interdisciplinary Science and Technology</h1>
+            <p class="sub-title">Hall Booking Management System</p>
+        </div>
+        <div class="logo-box">
+            <img src="{{ url_for('static', filename='IMAGES/csir_logo2.jpg') }}" class="logo" alt="NIIST Logo">
+        </div>
+    </div>
+</div>
+
+<div style="padding: 12px 24px;">
+    <a href="/" style="display:inline-flex;align-items:center;gap:7px;
+       background:#fff;border:1.5px solid #d1d5db;color:#374151;
+       padding:8px 18px;border-radius:9px;text-decoration:none;
+       font-size:.85rem;font-weight:600;transition:all .2s;"
+       onmouseover="this.style.background='#f3f4f6'"
+       onmouseout="this.style.background='#fff'">
+        <i class="fas fa-arrow-left"></i> Back to Home
+    </a>
+</div>
+
+<div class="page">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-container" style="margin-bottom:20px;">
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert"
+             style="border-radius:10px;border-left:5px solid;padding:15px 20px;margin-bottom:10px;">
+            {% if category=='success' %}<i class="fas fa-check-circle me-2"></i>{% endif %}
+            {% if category=='danger'  %}<i class="fas fa-exclamation-triangle me-2"></i>{% endif %}
+            <strong>{{ message }}</strong>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"
+                    style="float:right;background:none;border:none;font-size:20px;cursor:pointer;">&times;</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <div class="card">
+        <h2><i class="fas fa-search"></i> Check Availability</h2>
+
+        <form method="POST">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="hall_id">Select Hall</label>
+                    <select name="hall_id" id="hall_select" required>
+                        <option value="">-- Select Hall --</option>
+                        {% for hall in halls %}
+                        <option value="{{ hall.id }}"
+                            {% if request.form.hall_id == hall.id|string %}selected{% endif %}>
+                            {{ hall.hall_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Booking Date</label>
+                    <input type="date" name="date" required
+                           value="{{ request.form.date }}"
+                           min="{{ today_min }}">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Booking Session</label>
+                <select name="session" id="session" required>
+                    <option value="FN"     {% if request.form.session=='FN'     %}selected{% endif %}>Forenoon (09:00 AM - 01:00 PM)</option>
+                    <option value="AN"     {% if request.form.session=='AN'     %}selected{% endif %}>Afternoon (02:00 PM - 05:30 PM)</option>
+                    <option value="Full"   {% if request.form.session=='Full'   %}selected{% endif %}>Full Day (09:00 AM - 05:30 PM)</option>
+                    <option value="CUSTOM" {% if request.form.session=='CUSTOM' %}selected{% endif %}>Custom Time</option>
+                </select>
+            </div>
+
+            <div id="customTime" style="display:none;margin-top:15px;" class="form-row">
+                <div class="form-group">
+                    <label>From Time</label>
+                    <input type="time" name="start_time" id="start_time_input" value="{{ request.form.start_time }}">
+                </div>
+                <div class="form-group">
+                    <label>To Time</label>
+                    <input type="time" name="end_time" id="end_time_input" value="{{ request.form.end_time }}">
+                </div>
+            </div>
+
+            <button class="btn-primary" type="submit" name="check">
+                <i class="fas fa-calendar-check"></i> Check Availability
+            </button>
+
+            {% if show_form %}
+            <div class="booking-details-section fade-in">
+                <hr class="section-divider" style="margin:40px 0;">
+                <h2><i class="fas fa-edit"></i> Step 2: Indenter Details</h2>
+
+                <input type="hidden" name="hall_id"    value="{{ form_data.hall_id }}">
+                <input type="hidden" name="date"       value="{{ form_data.date }}">
+                <input type="hidden" name="start_time" value="{{ form_data.start_time }}">
+                <input type="hidden" name="end_time"   value="{{ form_data.end_time }}">
+                <input type="hidden" name="session"    value="{{ form_data.session }}">
+
+                <!-- AUTOCOMPLETE NAME FIELD -->
+                <div class="form-group" style="margin-bottom:18px;">
+                    <label for="indenter_name" style="display:block;margin-bottom:6px;font-weight:600;">
+                        <i class="fas fa-user-search me-1 text-primary"></i>
+                        Name of Indenter
+                        <span style="font-size:.8rem;color:#888;font-weight:normal;margin-left:8px;">
+                            (type to search NIIST employee directory)
+                        </span>
+                    </label>
+                    <div class="autocomplete-wrapper">
+                        <input type="text" id="indenter_name" name="indenter_name"
+                               placeholder="Start typing a name..." autocomplete="off" required
+                               style="width:100%;padding:10px 14px;border:1px solid #c8d6e5;
+                                      border-radius:8px;font-size:.95rem;outline:none;
+                                      transition:border .2s;">
+                        <div id="autocomplete-list"></div>
+                    </div>
+                </div>
+
+                <!-- 2-COL GRID -->
+                <div class="indenter-grid">
+                    <div class="form-group">
+                        <label>Designation</label>
+                        <input type="text" id="f_designation" name="designation"
+                               placeholder="e.g. Senior Scientist" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Division / Department</label>
+                        <input type="text" id="f_division" name="division"
+                               placeholder="e.g. ITSU" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address <small class="text-muted">(for confirmation)</small></label>
+                        <input type="email" id="f_email" name="indenter_email"
+                               placeholder="you@niist.res.in" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Contact Number</label>
+                        <input type="text" id="f_contact" name="contact_no"
+                               placeholder="Mobile or Intercom" required>
+                    </div>
+                </div>
+
+                <div class="indenter-grid" style="margin-top:18px;">
+                    <div class="form-group">
+                        <label>Expected Participants</label>
+                        <input type="number" name="participants" required min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Event Type</label>
+                        <select name="event_type" id="event_type_select">
+                            <option>Conclave</option>
+                            <option>Seminar</option>
+                            <option>Workshop</option>
+                            <option>Official Meeting</option>
+                            <option>Training Program</option>
+                            <option>Video Conference</option>
+                            <option>PTO / Viva</option>
+                            <option>Others</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top:18px;">
+                    <label>Purpose / Remarks</label>
+                    <textarea name="purpose" rows="3" placeholder="Briefly describe the event..." required></textarea>
+                </div>
+
+                <h3 style="margin-top:24px;"><i class="fas fa-microchip"></i> Facilities Required</h3>
+                <div class="checkbox-row" id="facilities-container">
+                    {% if hall_facilities %}
+                        {% for facility in hall_facilities %}
+                        <label class="fac-item">
+                            <input type="checkbox" name="fac_{{ facility }}"> {{ facility }}
+                        </label>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted">No specific facilities listed for this hall.</p>
+                    {% endif %}
+                </div>
+
+                <button class="btn-success" type="submit" name="submit" style="margin-top:24px;">
+                    <i class="fas fa-paper-plane"></i> Submit Official Request
+                </button>
+            </div>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<footer class="footer">
+    <div class="footer-content">
+        <div class="footer-address">
+            <strong><i class="fas fa-building"></i> CSIR-NIIST</strong><br>
+            Industrial Estate P.O, Pappanamcode<br>Thiruvananthapuram - 695019
+        </div>
+        <div class="footer-social">
+            <a href="https://www.instagram.com/csirniist" target="_blank" class="insta-link"><i class="fab fa-instagram"></i></a>
+            <a href="#" target="_blank"><i class="fab fa-facebook-f"></i></a>
+            <a href="#" target="_blank"><i class="fab fa-linkedin-in"></i></a>
+            <a href="#" target="_blank"><i class="fab fa-twitter"></i></a>
+        </div>
+    </div>
+    <div class="footer-bottom" style="text-align:center;color:#888;">
+        &copy; 2026 CSIR-NIIST. All Rights Reserved. |
+        <a href="{{ url_for('login') }}" style="color:#888;text-decoration:none;">Admin Login</a>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ── EMPLOYEE AUTOCOMPLETE ──────────────────────────────────────────────────────
+(function () {
+    const nameInput = document.getElementById('indenter_name');
+    const acList    = document.getElementById('autocomplete-list');
+    if (!nameInput) return;
+
+    let timer, idx = -1;
+
+    function fill(emp) {
+        nameInput.value = emp.name;
+        setVal('f_designation', emp.designation);
+        setVal('f_division',    emp.division);
+        setVal('f_email',       emp.email);
+        setVal('f_contact',     emp.contact_no);
+        close();
+    }
+    function setVal(id, v) {
+        const el = document.getElementById(id);
+        if (el) el.value = v || '';
+    }
+    function close() { acList.style.display='none'; acList.innerHTML=''; idx=-1; }
+
+    function render(list) {
+        acList.innerHTML = '';
+        if (!list.length) {
+            acList.innerHTML = `<div class="ac-manual">
+                <i class="fas fa-keyboard me-1"></i>
+                No match found. Fill in manually - details will be saved for next time.
+            </div>`;
+        } else {
+            list.forEach(emp => {
+                const d = document.createElement('div');
+                d.className = 'ac-item';
+                d.innerHTML = `<strong>${emp.name}</strong>
+                    <small class="d-block">${emp.designation||''} &middot; ${emp.division||''}</small>`;
+                d.addEventListener('mousedown', e => { e.preventDefault(); fill(emp); });
+                acList.appendChild(d);
+            });
+        }
+        acList.style.display = 'block';
+    }
+
+    nameInput.addEventListener('input', function () {
+        clearTimeout(timer);
+        if (!this.value.trim()) { close(); return; }
+        timer = setTimeout(async () => {
+            try {
+                const r = await fetch('/api/employees/search?q=' + encodeURIComponent(this.value.trim()));
+                render(await r.json());
+            } catch { close(); }
+        }, 200);
+    });
+
+    nameInput.addEventListener('keydown', function (e) {
+        const items = acList.querySelectorAll('.ac-item');
+        if (!items.length) return;
+        if (e.key==='ArrowDown')  { e.preventDefault(); idx=Math.min(idx+1,items.length-1); }
+        else if (e.key==='ArrowUp') { e.preventDefault(); idx=Math.max(idx-1,0); }
+        else if (e.key==='Enter' && idx>=0) { e.preventDefault(); items[idx].dispatchEvent(new Event('mousedown')); return; }
+        else if (e.key==='Escape') { close(); return; }
+        items.forEach((el,i) => el.classList.toggle('active', i===idx));
+    });
+
+    document.addEventListener('click', e => {
+        if (!nameInput.contains(e.target) && !acList.contains(e.target)) close();
+    });
+})();
+
+// ── SESSION TOGGLE ─────────────────────────────────────────────────────────────
+const sessionSel = document.getElementById('session');
+function updateSession() {
+    const isC = sessionSel && sessionSel.value === 'CUSTOM';
+    const cd  = document.getElementById('customTime');
+    const si  = document.getElementById('start_time_input');
+    const ei  = document.getElementById('end_time_input');
+    if (cd) cd.style.display = isC ? 'grid' : 'none';
+    if (si) si.required = isC;
+    if (ei) ei.required = isC;
+}
+if (sessionSel) sessionSel.addEventListener('change', updateSession);
+window.addEventListener('load', updateSession);
+
+// ── DYNAMIC FACILITIES + EVENT TYPES ON HALL CHANGE ────────────────────────────
+const hallSelect = document.getElementById('hall_select');
+
+if (hallSelect) {
+    hallSelect.addEventListener('change', function () {
+        const hallId = this.value;
+        if (!hallId) return;
+
+        // Fetch facilities for selected hall
+        fetch(`/api/hall-facilities?hall_id=${hallId}`)
+            .then(r => r.json())
+            .then(facs => {
+                const container = document.getElementById('facilities-container');
+                if (!container) return;
+                if (facs.length === 0) {
+                    container.innerHTML = '<p class="text-muted">No facilities listed for this hall.</p>';
+                } else {
+                    container.innerHTML = facs.map(f =>
+                        `<label class="fac-item">
+                            <input type="checkbox" name="fac_${f}"> ${f}
+                         </label>`
+                    ).join('');
+                }
+            })
+            .catch(() => {});
+
+        // Fetch event types for selected hall
+        fetch(`/api/hall-event-types?hall_id=${hallId}`)
+            .then(r => r.json())
+            .then(types => {
+                const sel = document.getElementById('event_type_select');
+                if (!sel) return;
+                if (types.length === 0) {
+                    sel.innerHTML = `<option>Conclave</option>
+                        <option>Seminar</option>
+                        <option>Workshop</option>
+                        <option>Official Meeting</option>
+                        <option>Training Program</option>
+                        <option>Video Conference</option>
+                        <option>PTO / Viva</option>
+                        <option>Others</option>`;
+                } else {
+                    sel.innerHTML = types.map(t =>
+                        `<option value="${t}">${t}</option>`
+                    ).join('');
+                }
+            })
+            .catch(() => {});
+    });
+}
+
+// ── FLASH AUTO-HIDE ────────────────────────────────────────────────────────────
+setTimeout(() => {
+    document.querySelectorAll('.alert').forEach(a => {
+        try { new bootstrap.Alert(a).close(); }
+        catch { a.style.opacity='0'; setTimeout(()=>a.style.display='none',500); }
+    });
+}, 5000);
+</script>
+</body>
+</html>

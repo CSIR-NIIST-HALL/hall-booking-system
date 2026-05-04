@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | CSIR-NIIST</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        *,*::before,*::after{box-sizing:border-box}
+        body{font-family:'DM Sans',sans-serif;background:#f0f2f7;color:#1a1f36}
+        .topbar{background:#002147;padding:14px 40px;border-bottom:4px solid #ffc107;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+        .topbar-inner{display:flex;align-items:center;justify-content:space-between;max-width:1400px;margin:0 auto}
+        .logo{height:78px;width:auto;object-fit:contain;background:#fff;padding:7px;border-radius:9px}
+        .title-block{text-align:center;color:#fff}
+        .main-title{font-size:1.25rem;font-weight:800;text-transform:uppercase;margin:0;letter-spacing:.04em}
+        .sub-title{font-size:.95rem;color:#ffc107;margin-top:4px}
+        .admin-tabs-wrap{background:#fff;border-bottom:2px solid #e8ecf4;padding:0 28px}
+        .nav-tabs{border:none;gap:2px}
+        .nav-tabs .nav-link{font-family:'DM Sans',sans-serif;font-weight:500;font-size:.85rem;color:#6b7280;border:none;padding:13px 16px;border-radius:0;transition:color .2s}
+        .nav-tabs .nav-link:hover{color:#004a99}
+        .nav-tabs .nav-link.active{color:#004a99;border-bottom:3px solid #ffc107;font-weight:700;background:transparent}
+        .tab-content-wrap{background:#fff;border-radius:0 0 14px 14px;border:1.5px solid #e8ecf4;border-top:none;padding:18px 28px}
+        .action-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;font-size:.82rem;font-weight:600;text-decoration:none;transition:all .2s;border:1.5px solid transparent}
+        .action-btn-primary{background:#004a99;color:#fff}.action-btn-primary:hover{background:#003a7a;color:#fff}
+        .action-btn-outline{background:#fff;color:#374151;border-color:#d1d5db}.action-btn-outline:hover{background:#f3f4f6;color:#111}
+        .action-btn-danger{color:#ef4444;font-size:.82rem;font-weight:600;text-decoration:none}.action-btn-danger:hover{color:#b91c1c}
+        .data-table{width:100%;border-collapse:separate;border-spacing:0}
+        .data-table thead th{background:#f8faff;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#6b7280;padding:11px 14px;border-bottom:1.5px solid #e8ecf4}
+        .data-table tbody td{padding:12px 14px;font-size:.865rem;border-bottom:1px solid #f3f4f6;vertical-align:middle}
+        .data-table tbody tr:last-child td{border-bottom:none}
+        .data-table tbody tr:hover td{background:#fafbff}
+        .status-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:700;letter-spacing:.03em}
+        .status-approved{background:#dcfce7;color:#166534}
+        .status-pending{background:#fef9c3;color:#713f12}
+        .status-rejected{background:#fee2e2;color:#991b1b}
+        .status-confirmed{background:#dbeafe;color:#1e40af}
+        .status-completed{background:#dcfce7;color:#166534}
+        .today-booking-card{border:1.5px solid #e8ecf4;border-radius:11px;padding:16px 20px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;transition:box-shadow .2s;border-left:4px solid #059669!important}
+        .today-booking-card:hover{box-shadow:0 4px 18px rgba(0,0,0,.07)}
+        .ref-id{font-family:'DM Mono',monospace;font-size:.76rem;font-weight:500;color:#004a99;letter-spacing:.03em}
+        .section-card{background:#fff;border:1.5px solid #e8ecf4;border-radius:13px;overflow:hidden}
+        .section-card-header{background:#1a1f36;color:#fff;padding:14px 20px;display:flex;align-items:center;justify-content:space-between}
+        .section-card-header h5{font-size:.92rem;font-weight:700;margin:0}
+        .hall-row{display:grid;grid-template-columns:200px 1fr 54px;border-bottom:1.5px solid #f1f3f9;align-items:start;padding:14px 0}
+        .hall-row:last-child{border-bottom:none}
+        .hall-name-cell{padding:4px 20px;display:flex;align-items:flex-start;justify-content:space-between;padding-top:9px}
+        .hall-name-cell strong{font-size:.9rem;font-weight:700;color:#1a1f36}
+        .edit-hall-btn{background:none;border:none;color:#9ca3af;font-size:.73rem;cursor:pointer;padding:2px 5px;border-radius:4px;transition:color .15s}
+        .edit-hall-btn:hover{color:#004a99}
+        .facilities-cell{padding:5px 14px 5px 0}
+        .fac-badge{display:inline-flex;align-items:center;gap:5px;background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe;padding:3px 9px 3px 11px;border-radius:20px;font-size:.76rem;font-weight:600;margin:2px 3px}
+        .fac-badge .del-fac{color:#a5b4fc;text-decoration:none;font-size:.82rem;line-height:1;transition:color .15s}
+        .fac-badge .del-fac:hover{color:#ef4444}
+        .et-badge{display:inline-flex;align-items:center;gap:5px;background:#fef9c3;color:#713f12;border:1px solid #fde68a;padding:3px 9px 3px 11px;border-radius:20px;font-size:.76rem;font-weight:600;margin:2px 3px}
+        .et-badge .del-et{color:#d97706;text-decoration:none;font-size:.82rem;line-height:1;transition:color .15s}
+        .et-badge .del-et:hover{color:#ef4444}
+        .add-fac-form{display:flex;gap:5px;margin-top:7px;max-width:280px}
+        .add-fac-form input{flex:1;padding:5px 10px;font-size:.78rem;border:1.5px solid #e2e8f0;border-radius:7px;outline:none}
+        .add-fac-form input:focus{border-color:#004a99}
+        .add-fac-form button{padding:5px 12px;color:#fff;border:none;border-radius:7px;font-size:.78rem;font-weight:700;cursor:pointer;white-space:nowrap}
+        .btn-fac{background:#059669}.btn-fac:hover{background:#047857}
+        .btn-et{background:#d97706}.btn-et:hover{background:#b45309}
+        .del-hall-btn{display:flex;align-items:flex-start;justify-content:center;padding-top:10px}
+        .del-hall-btn a{color:#fca5a5;text-decoration:none;font-size:.88rem;padding:3px 7px;border-radius:5px;transition:color .15s,background .15s}
+        .del-hall-btn a:hover{color:#ef4444;background:#fef2f2}
+        .add-hall-bar{display:flex;gap:9px;padding:14px 20px;background:#f8faff;border-bottom:1.5px solid #e8ecf4}
+        .add-hall-bar input{flex:1;padding:8px 13px;font-size:.86rem;border:1.5px solid #e2e8f0;border-radius:8px;outline:none}
+        .add-hall-bar input:focus{border-color:#004a99}
+        .add-hall-bar button{padding:8px 20px;background:#004a99;color:#fff;border:none;border-radius:8px;font-size:.84rem;font-weight:700;cursor:pointer}
+        .add-hall-bar button:hover{background:#003a7a}
+        .halls-col-header{display:grid;grid-template-columns:200px 1fr 54px;background:#f8faff;border-bottom:1.5px solid #e8ecf4;padding:9px 0}
+        .halls-col-header span{padding:0 20px;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#6b7280}
+        .emp-hero{background:linear-gradient(135deg,#1e3a8a 0%,#1d4ed8 50%,#0891b2 100%);border-radius:13px;padding:22px 26px;color:#fff;display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;position:relative;overflow:hidden}
+        .emp-hero::before{content:'';position:absolute;top:-28px;right:-28px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.07)}
+        .emp-hero-count{font-size:1.9rem;font-weight:800;line-height:1}
+        .emp-hero-label{font-size:.76rem;opacity:.75;margin-top:2px;text-transform:uppercase;letter-spacing:.08em}
+        .emp-hero-btn{background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.3);color:#fff;padding:7px 16px;border-radius:7px;font-size:.78rem;font-weight:600;text-decoration:none;z-index:1}
+        .emp-hero-btn:hover{background:rgba(255,255,255,.25);color:#fff}
+        .incharge-add-form{background:#f8faff;border:1.5px solid #e8ecf4;border-radius:11px;padding:14px 16px;margin-bottom:16px}
+        .incharge-add-form input{width:100%;padding:7px 11px;font-size:.82rem;border:1.5px solid #e2e8f0;border-radius:7px;outline:none;margin-bottom:7px}
+        .incharge-add-form input:focus{border-color:#004a99}
+        .incharge-add-form .row-inputs{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+        .incharge-add-form button{width:100%;margin-top:3px;padding:8px;background:#059669;color:#fff;border:none;border-radius:8px;font-size:.84rem;font-weight:700;cursor:pointer}
+        .incharge-add-form button:hover{background:#047857}
+        .incharge-row{display:flex;align-items:center;padding:9px 12px;border-radius:9px;transition:background .15s;margin-bottom:3px}
+        .incharge-row:hover{background:#f8faff}
+        .incharge-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#004a99,#3b82f6);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.83rem;flex-shrink:0;margin-right:11px}
+        .incharge-name{font-weight:600;font-size:.86rem;color:#1a1f36}
+        .incharge-email{font-size:.73rem;color:#9ca3af}
+        .incharge-contact{font-family:'DM Mono',monospace;font-size:.76rem;color:#6b7280;margin-left:auto;margin-right:10px}
+        .del-incharge-btn{background:none;border:none;color:#fca5a5;cursor:pointer;padding:4px 6px;border-radius:5px;transition:color .15s,background .15s}
+        .del-incharge-btn:hover{color:#ef4444;background:#fef2f2}
+        .alert{border-radius:9px;font-size:.86rem;border:none}
+        .empty-state{text-align:center;padding:32px 20px;color:#9ca3af}
+        .empty-state i{font-size:2.2rem;margin-bottom:10px;opacity:.28;display:block}
+        #calendar{min-height:560px}
+        .fc .fc-toolbar-title{font-family:'DM Sans',sans-serif;font-weight:700}
+        .fc .fc-button{font-family:'DM Sans',sans-serif}
+    </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <img src="{{ url_for('static', filename='IMAGES/csir_logo.png') }}" class="logo" alt="CSIR">
+    <div class="title-block">
+      <h1 class="main-title">CSIR - National Institute for Interdisciplinary Science and Technology</h1>
+      <p class="sub-title">Hall Booking Management System</p>
+    </div>
+    <img src="{{ url_for('static', filename='IMAGES/csir_logo2.jpg') }}" class="logo" alt="NIIST">
+  </div>
+</div>
+
+<div class="container-fluid px-3 py-3">
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}{% for cat, msg in messages %}
+  <div class="alert alert-{{ cat }} alert-dismissible fade show mb-3 shadow-sm">
+    {{ msg|safe }}<button class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  {% endfor %}{% endif %}{% endwith %}
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h2 style="font-weight:800;font-size:1.5rem;color:#1a1f36;margin:0;border-left:4px solid #ffc107;padding-left:13px;">Admin Booking Management</h2>
+      <p style="margin:3px 0 0 17px;font-size:.8rem;color:#9ca3af;">{{ today_date.strftime('%A, %d %B %Y') }}</p>
+    </div>
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <div class="dropdown">
+        <button class="action-btn action-btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+          <i class="fas fa-file-excel"></i> Export
+        </button>
+        <ul class="dropdown-menu shadow border-0" style="border-radius:10px;font-size:.84rem;">
+          <li><a class="dropdown-item py-2" href="{{ url_for('download_excel_custom', status='all') }}"><i class="fas fa-layer-group me-2 text-primary"></i>All Bookings</a></li>
+          <li><hr class="dropdown-divider my-1"></li>
+          <li><a class="dropdown-item py-2" href="{{ url_for('download_excel_custom', status='Approved') }}"><i class="fas fa-check-circle me-2 text-success"></i>Approved</a></li>
+          <li><a class="dropdown-item py-2" href="{{ url_for('download_excel_custom', status='rejected') }}"><i class="fas fa-times-circle me-2 text-danger"></i>Rejected</a></li>
+        </ul>
+      </div>
+      <a href="{{ url_for('manage_employees') }}" class="action-btn action-btn-outline"><i class="fas fa-users"></i> Employees</a>
+      <a href="/" class="action-btn action-btn-outline"><i class="fas fa-home"></i> Home</a>
+      <a href="{{ url_for('logout') }}" class="action-btn-danger ms-1"><i class="fas fa-sign-out-alt me-1"></i>Logout</a>
+    </div>
+  </div>
+
+  <div class="admin-tabs-wrap">
+    <ul class="nav nav-tabs" id="adminTabs" role="tablist">
+      <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#todayTab"><i class="fas fa-sun me-1"></i>Today</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#new">New Requests <span class="badge bg-danger ms-1" style="font-size:.62rem;">{{ new_requests|length }}</span></button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#approved">Approved</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#rejected">Rejected</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#historyTab"><i class="fas fa-history me-1"></i>History</button></li>
+      <li class="nav-item"><button class="nav-link" id="cal-tab-btn" data-bs-toggle="tab" data-bs-target="#schedule"><i class="fas fa-calendar-alt me-1"></i>Schedule</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#system-management"><i class="fas fa-cog me-1"></i>System</button></li>
+    </ul>
+  </div>
+
+  <div class="tab-content-wrap">
+    <div class="tab-content">
+
+      {# TODAY #}
+      <div class="tab-pane fade show active" id="todayTab">
+        {% if todays_bookings %}
+          {% for b in todays_bookings %}
+          <div class="today-booking-card">
+            <div class="flex-grow-1">
+              <div class="d-flex align-items-center gap-3 mb-1">
+                <span class="ref-id">{{ b.booking_id }}</span>
+                <strong style="font-size:.96rem;">{{ b.hall_name }}</strong>
+                <span class="status-badge status-approved"><i class="fas fa-circle" style="font-size:.4rem;"></i>{{ b.status }}</span>
+              </div>
+              <div class="d-flex gap-4 flex-wrap" style="font-size:.81rem;color:#6b7280;">
+                <span><i class="far fa-clock me-1 text-primary"></i>{{ b.start_time }} - {{ b.end_time }}</span>
+                <span><i class="far fa-user me-1 text-primary"></i>{{ b.indenter_name }}</span>
+                <span><i class="fas fa-user-tie me-1 text-primary"></i>{{ b.incharge_name or 'Not Assigned' }}</span>
+              </div>
+            </div>
+            <button class="btn btn-sm btn-outline-primary" style="border-radius:6px;font-size:.80rem;padding:5px 15px;"
+                    data-bs-toggle="modal" data-bs-target="#view{{b.id}}">
+              <i class="fas fa-eye"></i> View
+            </button>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty-state"><i class="fas fa-calendar-check"></i><p class="fw-semibold">No approved bookings for today</p></div>
+        {% endif %}
+      </div>
+
+      {# NEW REQUESTS #}
+      <div class="tab-pane fade" id="new">
+        {% if new_requests %}
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Ref ID</th><th>Hall</th><th>Date / Time</th>
+                <th>Indenter</th><th>Incharge</th>
+                <th class="text-center" style="width:260px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+            {% for b in new_requests %}
+            <tr>
+              <td><span class="ref-id">{{ b.booking_id }}</span></td>
+              <td><div style="font-weight:700;font-size:.86rem;">{{ b.hall_name }}</div>
+                  <div style="font-size:.73rem;color:#9ca3af;">{{ b.event_type }}</div></td>
+              <td><div style="font-weight:600;font-size:.84rem;">{{ b.date }}</div>
+                  <span class="status-badge status-confirmed" style="margin-top:2px;">{{ b.start_time }} - {{ b.end_time }}</span></td>
+              <td style="font-size:.86rem;">{{ b.indenter_name }}</td>
+              <td>{% if b.incharge_name %}<span style="font-size:.78rem;font-weight:600;color:#0891b2;"><i class="fas fa-user-check me-1"></i>{{ b.incharge_name }}</span>
+                  {% else %}<span style="font-size:.73rem;color:#9ca3af;"><i class="fas fa-hourglass-half me-1"></i>Pending</span>{% endif %}</td>
+              <td class="text-center">
+                <div class="d-flex gap-2 justify-content-center">
+                  <button class="btn btn-sm btn-outline-primary" style="border-radius:6px;font-size:.73rem;font-weight:600;min-width:68px;"
+                          data-bs-toggle="modal" data-bs-target="#view{{b.id}}"><i class="fas fa-eye me-1"></i>View</button>
+                  <button class="btn btn-sm btn-success" style="border-radius:6px;font-size:.73rem;font-weight:600;min-width:85px;"
+                          data-bs-toggle="modal" data-bs-target="#approve{{b.id}}"><i class="fas fa-check me-1"></i>Approve</button>
+                  <button class="btn btn-sm btn-danger" style="border-radius:6px;font-size:.73rem;font-weight:600;min-width:75px;"
+                          data-bs-toggle="modal" data-bs-target="#reject{{b.id}}"><i class="fas fa-times me-1"></i>Reject</button>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+          <div class="empty-state"><i class="fas fa-inbox"></i><p class="fw-semibold">No pending requests</p></div>
+        {% endif %}
+      </div>
+
+      {# APPROVED #}
+      <div class="tab-pane fade" id="approved">
+        {% if approved %}
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead><tr><th>Ref ID</th><th>Hall</th><th>Date</th><th>Time</th><th>Indenter</th><th>Assigned To</th><th class="text-center">Actions</th></tr></thead>
+            <tbody>
+            {% for b in approved %}
+            <tr>
+              <td><span class="ref-id">{{ b.booking_id }}</span></td>
+              <td style="font-weight:700;font-size:.86rem;">{{ b.hall_name }}</td>
+              <td style="font-size:.86rem;">{{ b.date }}</td>
+              <td><span class="status-badge status-confirmed">{{ b.start_time }} - {{ b.end_time }}</span></td>
+              <td style="font-size:.86rem;">{{ b.indenter_name }}</td>
+              <td><span style="display:inline-flex;align-items:center;gap:5px;background:#dbeafe;color:#1e40af;padding:3px 11px;border-radius:20px;font-size:.76rem;font-weight:700;"><i class="fas fa-user-tie"></i>{{ b.incharge_name or 'Unassigned' }}</span></td>
+              <td class="text-center">
+                <div class="d-flex gap-1 justify-content-center">
+                  <button class="btn btn-sm btn-outline-primary" style="border-radius:6px;font-size:.76rem;"
+                          data-bs-toggle="modal" data-bs-target="#view{{b.id}}"><i class="fas fa-eye me-1"></i>View</button>
+                  <button class="btn btn-sm btn-outline-danger" style="border-radius:6px;font-size:.76rem;"
+                          data-bs-toggle="modal" data-bs-target="#reject{{b.id}}"><i class="fas fa-times-circle me-1"></i>Reject</button>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+          <div class="empty-state"><i class="fas fa-check-double"></i><p class="fw-semibold">No approved bookings</p></div>
+        {% endif %}
+      </div>
+
+      {# REJECTED #}
+      <div class="tab-pane fade" id="rejected">
+        {% if rejected %}
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead><tr><th>Ref ID</th><th>Hall</th><th>Date</th><th>Time</th><th>Indenter</th><th>Reason</th><th>Action</th></tr></thead>
+            <tbody>
+            {% for b in rejected %}
+            <tr>
+              <td><span class="ref-id">{{ b.booking_id }}</span></td>
+              <td style="font-weight:700;font-size:.86rem;">{{ b.hall_name }}</td>
+              <td style="font-size:.86rem;">{{ b.date }}</td>
+              <td style="font-size:.86rem;">{{ b.start_time }} - {{ b.end_time }}</td>
+              <td style="font-size:.86rem;">{{ b.indenter_name }}</td>
+              <td><small class="text-danger" style="font-size:.78rem;">{{ b.admin_remarks }}</small></td>
+              <td>
+                <div class="d-flex gap-1">
+                  <button class="btn btn-sm btn-warning" style="border-radius:6px;font-size:.76rem;"
+                          data-bs-toggle="modal" data-bs-target="#undo{{b.id}}"><i class="fas fa-undo me-1"></i>Undo</button>
+                  <button class="btn btn-sm btn-outline-secondary" style="border-radius:6px;font-size:.76rem;"
+                          data-bs-toggle="modal" data-bs-target="#view{{b.id}}"><i class="fas fa-eye"></i></button>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+          <div class="empty-state"><i class="fas fa-times-circle"></i><p class="fw-semibold">No rejected requests</p></div>
+        {% endif %}
+      </div>
+
+      {# HISTORY #}
+      <div class="tab-pane fade" id="historyTab">
+        {% if history %}
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead><tr><th>Ref ID</th><th>Hall</th><th>Date</th><th>Time</th><th>Indenter</th><th>Status</th><th class="text-center">View</th></tr></thead>
+            <tbody>
+            {% for b in history %}
+            <tr>
+              <td><span class="ref-id">{{ b.booking_id }}</span></td>
+              <td style="font-weight:700;font-size:.86rem;">{{ b.hall_name }}</td>
+              <td style="font-size:.86rem;">{{ b.date }}</td>
+              <td style="font-size:.86rem;">{{ b.start_time }} - {{ b.end_time }}</td>
+              <td style="font-size:.86rem;">{{ b.indenter_name }}</td>
+              <td>{% if b.status|lower in ['approved','confirmed'] %}
+                    <span class="status-badge status-completed">Completed</span>
+                  {% else %}
+                    <span class="status-badge status-rejected">Rejected</span>
+                  {% endif %}</td>
+              <td class="text-center">
+                <button class="btn btn-sm btn-outline-secondary" style="border-radius:6px;font-size:.76rem;"
+                        data-bs-toggle="modal" data-bs-target="#view{{b.id}}">View</button>
+              </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% if total_pages > 1 %}
+        <div class="d-flex justify-content-between align-items-center mt-3 px-2">
+          <div class="text-muted" style="font-size:.84rem;">Page <strong>{{ current_page }}</strong> of {{ total_pages }}</div>
+          <nav>
+            <ul class="pagination pagination-sm mb-0">
+              <li class="page-item {% if current_page==1 %}disabled{% endif %}">
+                <a class="page-link" href="{{ url_for('admin_dashboard', page=current_page-1) }}#historyTab">Prev</a>
+              </li>
+              {% for p in range(1, total_pages+1) %}
+              <li class="page-item {% if p==current_page %}active{% endif %}">
+                <a class="page-link" href="{{ url_for('admin_dashboard', page=p) }}#historyTab">{{ p }}</a>
+              </li>
+              {% endfor %}
+              <li class="page-item {% if current_page==total_pages %}disabled{% endif %}">
+                <a class="page-link" href="{{ url_for('admin_dashboard', page=current_page+1) }}#historyTab">Next</a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+        {% endif %}
+        {% else %}
+          <div class="empty-state"><i class="fas fa-history"></i><p class="fw-semibold">No history yet</p></div>
+        {% endif %}
+      </div>
+
+      {# SCHEDULE #}
+      <div class="tab-pane fade" id="schedule"><div id="calendar"></div></div>
+
+      {# SYSTEM MANAGEMENT #}
+      <div class="tab-pane fade" id="system-management">
+        <div class="row g-4">
+          <div class="col-xl-7 col-lg-12">
+            <div class="section-card">
+              <div class="section-card-header">
+                <h5><i class="fas fa-door-open me-2" style="color:#ffc107;"></i>Halls, Facilities &amp; Event Types</h5>
+                <a href="{{ url_for('manage_halls') }}" style="font-size:.76rem;color:#9ca3af;text-decoration:none;border:1px solid #374151;padding:3px 10px;border-radius:5px;">
+                  <i class="fas fa-external-link-alt me-1"></i>Full Page
+                </a>
+              </div>
+              <form action="{{ url_for('manage_halls') }}" method="POST">
+                <div class="add-hall-bar">
+                  <input type="text" name="hall_name" placeholder="New hall name (e.g. Raman Hall)..." required>
+                  <button type="submit" name="add_hall"><i class="fas fa-plus me-1"></i>Add Hall</button>
+                </div>
+              </form>
+              <div class="halls-col-header">
+                <span style="padding-left:20px;">Hall Name</span>
+                <span>Facilities &amp; Event Types</span>
+                <span></span>
+              </div>
+              {% for hall in halls %}
+              <div class="hall-row">
+                <div class="hall-name-cell">
+                  <strong>{{ hall.hall_name }}</strong>
+                  <button class="edit-hall-btn" onclick="editHallName('{{ hall.id }}','{{ hall.hall_name }}')" title="Rename"><i class="fas fa-pen"></i></button>
+                </div>
+                <div class="facilities-cell">
+                  {# Facilities #}
+                  <div style="margin-bottom:4px;">
+                    <span style="font-size:.68rem;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:.07em;">Facilities</span>
+                  </div>
+                  <div style="margin-bottom:6px;">
+                    {% for fac in hall.facilities %}
+                    <span class="fac-badge">{{ fac.facility_name }}
+                      <a href="{{ url_for('delete_facility', fid=fac.id) }}" class="del-fac" title="Remove">&times;</a>
+                    </span>
+                    {% else %}
+                    <span style="font-size:.76rem;color:#d1d5db;font-style:italic;">No facilities yet</span>
+                    {% endfor %}
+                  </div>
+                  <form action="{{ url_for('manage_halls') }}" method="POST" class="add-fac-form" style="margin-bottom:12px;">
+                    <input type="hidden" name="hall_id" value="{{ hall.id }}">
+                    <input type="text" name="facility_name" placeholder="e.g. Projector..." required>
+                    <button type="submit" name="add_facility" value="1" class="btn-fac">+ Add</button>
+                  </form>
+                  {# Event Types #}
+                  <div style="margin-bottom:4px;">
+                    <span style="font-size:.68rem;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:.07em;">Event Types</span>
+                  </div>
+                  <div style="margin-bottom:6px;">
+                    {% for et in hall.event_types %}
+                    <span class="et-badge">{{ et.event_type }}
+                      <a href="{{ url_for('delete_event_type', etid=et.id) }}" class="del-et" title="Remove">&times;</a>
+                    </span>
+                    {% else %}
+                    <span style="font-size:.76rem;color:#d1d5db;font-style:italic;">No event types yet</span>
+                    {% endfor %}
+                  </div>
+                  <form action="{{ url_for('manage_halls') }}" method="POST" class="add-fac-form">
+                    <input type="hidden" name="hall_id" value="{{ hall.id }}">
+                    <input type="text" name="event_type_name" placeholder="e.g. Seminar..." required>
+                    <button type="submit" name="add_event_type" value="1" class="btn-et">+ Add</button>
+                  </form>
+                </div>
+                <div class="del-hall-btn">
+                  <a href="{{ url_for('delete_hall', hid=hall.id) }}" title="Delete hall"
+                     onclick="return confirm('Delete {{ hall.hall_name }} and ALL its bookings?')">
+                    <i class="fas fa-trash-alt"></i>
+                  </a>
+                </div>
+              </div>
+              {% else %}
+              <div class="empty-state" style="padding:28px;"><i class="fas fa-door-open" style="opacity:.14;"></i><p style="font-size:.86rem;font-weight:600;">No halls added yet</p></div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="col-xl-5 col-lg-12">
+            <div class="emp-hero">
+              <div>
+                <div style="font-size:.7rem;opacity:.65;text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px;"><i class="fas fa-users me-2"></i>Employee Directory</div>
+                <div class="emp-hero-count">{{ employees|length }}</div>
+                <div class="emp-hero-label">Staff Records - Booking Autocomplete</div>
+              </div>
+              <a href="{{ url_for('manage_employees') }}" class="emp-hero-btn"><i class="fas fa-arrow-right me-1"></i>Manage</a>
+            </div>
+
+            <div class="section-card">
+              <div class="section-card-header"><h5><i class="fas fa-user-shield me-2" style="color:#ffc107;"></i>Event Incharges</h5></div>
+              <div style="padding:16px 16px 0;">
+                <form action="{{ url_for('add_incharge') }}" method="POST" class="incharge-add-form">
+                  <input type="text" name="name" placeholder="Full Name" required>
+                  <div class="row-inputs">
+                    <input type="email" name="email" placeholder="Email Address" required style="margin-bottom:0;">
+                    <input type="text" name="contact_no" placeholder="Phone Number" required style="margin-bottom:0;">
+                  </div>
+                  <button type="submit"><i class="fas fa-plus me-2"></i>Add Incharge Staff</button>
+                </form>
+              </div>
+              <div style="padding:0 8px 12px;">
+                {% for i in incharges %}
+                <div class="incharge-row">
+                  <div class="incharge-avatar">{{ i.name[0]|upper }}</div>
+                  <div>
+                    <div class="incharge-name">{{ i.name }}</div>
+                    <div class="incharge-email">{{ i.email }}</div>
+                  </div>
+                  <div class="incharge-contact">{{ i.contact_no }}</div>
+                  <form action="{{ url_for('delete_user', uid=i.id) }}" method="POST"
+                        onsubmit="return confirm('Remove {{ i.name }}?')">
+                    <button type="submit" class="del-incharge-btn" title="Remove">
+                      <i class="fas fa-trash-alt" style="font-size:.78rem;"></i>
+                    </button>
+                  </form>
+                </div>
+                {% else %}
+                <div class="empty-state" style="padding:18px;"><i class="fas fa-user-plus" style="opacity:.14;font-size:1.4rem;"></i><p style="font-size:.8rem;font-weight:600;">No incharges added yet</p></div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+{# MODALS - deduplicated #}
+{% set seen = namespace(ids=[]) %}
+{% for b in (todays_bookings + new_requests + approved + rejected + history) %}
+{% if b.id not in seen.ids %}
+{% set seen.ids = seen.ids + [b.id] %}
+
+{# View Modal #}
+<div class="modal fade" id="view{{b.id}}" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content" style="border-radius:14px;border:none;overflow:hidden;">
+      <div class="modal-header" style="background:#1a1f36;color:#fff;border:none;padding:16px 22px;">
+        <div><h5 style="margin:0;font-size:.96rem;font-weight:700;">Booking Details</h5>
+        <span class="ref-id" style="color:#60a5fa;">{{ b.booking_id }}</span></div>
+        <button class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" style="padding:22px;">
+        <div class="row g-3" style="font-size:.86rem;">
+          <div class="col-6"><span style="color:#9ca3af;font-size:.73rem;display:block;margin-bottom:2px;">INDENTER</span><strong>{{ b.indenter_name }}</strong></div>
+          <div class="col-6"><span style="color:#9ca3af;font-size:.73rem;display:block;margin-bottom:2px;">HALL</span><strong>{{ b.hall_name }}</strong></div>
+          <div class="col-6"><span style="color:#9ca3af;font-size:.73rem;display:block;margin-bottom:2px;">DESIGNATION</span>{{ b.designation }}</div>
+          <div class="col-6"><span style="color:#9ca3af;font-size:.73rem;display:block;margin-bottom:2px;">DIVISION</span>{{ b.division }}</div>
+          <div class="col-6"><span style="color:#9ca3af;font-size:.73rem;display:block;margin-bottom:2px;">EMAIL</span>{{ b.indenter_email }}</div>
+          <div class="col-6"><span style="color:#9ca3af;font-size:.73rem;display:block;margin-bottom:2px;">CONTACT</span>{{ b.contact_no }}</div>
+          <div class="col-6"><span style="color:#9ca3af;font-size:.73rem;display:block;margin-bottom:2px;">DATE</span><strong>{{ b.date }}</strong></div>
+          <div class="col-6"><span style="color:#9ca3af;font-size:.73rem;display:block;margin-bottom:2px;">TIME</span><strong>{{ b.start_time }} - {{ b.end_time }}</strong></div>
+          <div class="col-4"><span style="color:#9ca3af;font-size:.73rem;display:block;margin-bottom:2px;">PARTICIPANTS</span>{{ b.participants }}</div>
+          <div class="col-8"><span style="color:#9ca3af;font-size:.73rem;display:block;margin-bottom:2px;">EVENT TYPE</span>{{ b.event_type }}</div>
+          <div class="col-12"><div style="background:#f8faff;border-radius:9px;padding:12px 14px;">
+            <span style="color:#9ca3af;font-size:.73rem;display:block;margin-bottom:5px;">PURPOSE</span>
+            <p style="margin:0;font-size:.86rem;">{{ b.purpose }}</p>
+          </div></div>
+          <div class="col-12">
+            <span style="color:#9ca3af;font-size:.73rem;display:block;margin-bottom:7px;">FACILITIES REQUESTED</span>
+            {% if b.facilities_list %}
+              {% for fac in b.facilities_list %}
+              <span style="display:inline-flex;align-items:center;gap:4px;background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe;padding:4px 11px;border-radius:20px;font-size:.76rem;font-weight:600;margin:2px;">
+                <i class="fas fa-check-circle" style="font-size:.68rem;"></i>{{ fac }}
+              </span>
+              {% endfor %}
+            {% else %}
+              <span style="color:#d1d5db;font-style:italic;font-size:.84rem;">None requested</span>
+            {% endif %}
+          </div>
+          {% if b.admin_remarks %}
+          <div class="col-12"><div style="background:#fff3cd;border-radius:9px;padding:12px 14px;border-left:4px solid #ffc107;">
+            <span style="color:#9ca3af;font-size:.73rem;display:block;margin-bottom:5px;">ADMIN REMARKS</span>
+            <p style="margin:0;font-size:.86rem;color:#856404;">{{ b.admin_remarks }}</p>
+          </div></div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# Approve Modal #}
+{% if b.status|lower == 'pending' %}
+<div class="modal fade" id="approve{{b.id}}" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <form action="{{ url_for('approve_booking', bid=b.id) }}" method="POST" class="modal-content" style="border-radius:14px;border:none;">
+      <div class="modal-header" style="background:#059669;color:#fff;border:none;padding:16px 22px;">
+        <h5 style="margin:0;font-size:.93rem;font-weight:700;"><i class="fas fa-check-circle me-2"></i>Approve Booking</h5>
+        <button class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" style="padding:22px;">
+        <div style="background:#f0fdf4;border-radius:9px;padding:11px 14px;margin-bottom:16px;font-size:.84rem;color:#166534;">
+          <strong>{{ b.hall_name }}</strong> &nbsp;·&nbsp; {{ b.date }} &nbsp;·&nbsp; {{ b.start_time }} - {{ b.end_time }}
+        </div>
+        <label style="font-size:.78rem;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:5px;">Assign Incharge *</label>
+        <select name="incharge_id" class="form-select" required style="border-radius:8px;font-size:.86rem;border:1.5px solid #e2e8f0;">
+          <option value="" selected disabled>Choose an incharge...</option>
+          {% for i in incharges %}<option value="{{ i.id }}">{{ i.name }} - {{ i.contact_no }}</option>{% endfor %}
+        </select>
+        <p style="font-size:.76rem;color:#6b7280;margin-top:8px;"><i class="fas fa-envelope me-1"></i>Emails will be sent to indenter and incharge.</p>
+      </div>
+      <div class="modal-footer" style="border:none;padding:0 22px 18px;">
+        <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal" style="border-radius:8px;">Cancel</button>
+        <button type="submit" class="btn btn-success btn-sm" style="border-radius:8px;font-weight:700;padding:8px 22px;">Confirm Approval</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+{# Reject Modal #}
+{% if b.status|lower in ['pending','approved','confirmed'] %}
+<div class="modal fade" id="reject{{b.id}}" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <form action="{{ url_for('reject_booking', bid=b.id) }}" method="POST" class="modal-content" style="border-radius:14px;border:none;">
+      <div class="modal-header" style="background:#ef4444;color:#fff;border:none;padding:16px 22px;">
+        <h5 style="margin:0;font-size:.93rem;font-weight:700;"><i class="fas fa-times-circle me-2"></i>Reject Booking</h5>
+        <button class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" style="padding:22px;">
+        <label style="font-size:.78rem;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:5px;">Reason for Rejection *</label>
+        <textarea name="admin_remarks" class="form-control" rows="3" required placeholder="Explain the reason..."
+                  style="border-radius:8px;font-size:.86rem;border:1.5px solid #e2e8f0;"></textarea>
+        <p style="font-size:.76rem;color:#6b7280;margin-top:8px;"><i class="fas fa-envelope me-1"></i>Rejection emails will be sent to indenter and assigned incharge.</p>
+      </div>
+      <div class="modal-footer" style="border:none;padding:0 22px 18px;">
+        <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal" style="border-radius:8px;">Cancel</button>
+        <button type="submit" class="btn btn-danger btn-sm" style="border-radius:8px;font-weight:700;padding:8px 22px;">Confirm Rejection</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+{# Undo Modal #}
+{% if b.status|lower == 'rejected' %}
+<div class="modal fade" id="undo{{b.id}}" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <form action="{{ url_for('undo_rejection', bid=b.id) }}" method="POST" class="modal-content" style="border-radius:14px;border:none;">
+      <div class="modal-header" style="background:#f59e0b;color:#fff;border:none;padding:16px 22px;">
+        <h5 style="margin:0;font-size:.93rem;font-weight:700;"><i class="fas fa-undo me-2"></i>Undo Rejection</h5>
+        <button class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body text-center" style="padding:26px 22px;">
+        <p style="font-size:.88rem;color:#374151;">Move <strong>{{ b.booking_id }}</strong> back to New Requests?</p>
+      </div>
+      <div class="modal-footer justify-content-center" style="border:none;padding:0 22px 18px;">
+        <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal" style="border-radius:8px;">Cancel</button>
+        <button type="submit" class="btn btn-warning btn-sm fw-bold" style="border-radius:8px;padding:8px 22px;">Yes, Restore It</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+{% endif %}
+{% endfor %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js'></script>
+<script>
+// Restore tab from URL hash on page load
+document.addEventListener("DOMContentLoaded", function() {
+    var hash = window.location.hash;
+    if (hash) {
+        var triggerEl = document.querySelector('button[data-bs-target="' + hash + '"]');
+        if (triggerEl) new bootstrap.Tab(triggerEl).show();
+    }
+});
+
+// Calendar — init only when tab is shown (fixes size issue)
+document.addEventListener('DOMContentLoaded', function () {
+    var calEl = document.getElementById('calendar');
+    var cal   = null;
+
+    document.getElementById('cal-tab-btn').addEventListener('shown.bs.tab', function () {
+        if (!cal) {
+            cal = new FullCalendar.Calendar(calEl, {
+                initialView:      'dayGridMonth',
+                nowIndicator:     true,
+                timeZone:         'local',
+                displayEventTime: true,
+                displayEventEnd:  true,
+                headerToolbar: {
+                    left:   'prev,next today',
+                    center: 'title',
+                    right:  'dayGridMonth,timeGridWeek,timeGridDay'
+                },
+                eventTimeFormat: { hour:'numeric', minute:'2-digit', meridiem:'short' },
+                dayMaxEvents: 10,
+                events:       '/api/calendar-data',
+                eventColor:   '#004a99',
+                navLinks:     true,
+                dateClick: function(info) {
+                    cal.changeView('timeGridDay', info.dateStr);
+                }
+            });
+            cal.render();
+
+            // Today button in calendar -> switch to Today tab
+            setTimeout(function() {
+                var calTodayBtn = document.querySelector('.fc-today-button');
+                if (calTodayBtn) {
+                    calTodayBtn.addEventListener('click', function() {
+                        var dashTodayBtn = document.querySelector('button[data-bs-target="#todayTab"]');
+                        if (dashTodayBtn) bootstrap.Tab.getOrCreateInstance(dashTodayBtn).show();
+                    });
+                }
+            }, 300);
+
+        } else {
+            cal.updateSize();
+            cal.refetchEvents();
+        }
+    });
+});
+
+function editHallName(id, name) {
+    var n = prompt("Rename hall:", name);
+    if (n && n.trim() && n.trim() !== name)
+        window.location.href = '/edit_hall/' + id + '?new_name=' + encodeURIComponent(n.trim());
+}
+</script>
+</body>
+</html>

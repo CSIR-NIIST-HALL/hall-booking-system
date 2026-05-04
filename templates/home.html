@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Welcome | CSIR-NIIST Hall Booking</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <!-- FullCalendar -->
+    <link href='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css' rel='stylesheet' />
+</head>
+<body>
+
+<div class="topbar">
+    <div class="topbar-inner">
+        <div class="logo-box">
+            <img src="{{ url_for('static', filename='IMAGES/csir_logo.png') }}" class="logo">
+        </div>
+
+        <div class="title-block">
+            <h1 class="main-title">CSIR – National Institute for Interdisciplinary Science and Technology</h1>
+            <p class="sub-title">Hall Booking Management System</p>
+        </div>
+
+        <div class="logo-box">
+            <img src="{{ url_for('static', filename='IMAGES/csir_logo2.jpg') }}" class="logo">
+        </div>
+    </div>
+</div>
+
+
+<div class="page">
+
+    <div class="welcome-container" style="text-align:center;margin-bottom:50px;">
+        <h2 style="font-size:2.5rem;color:var(--primary-blue);">
+            Facility Management Portal
+        </h2>
+
+        <p style="font-size:1.2rem;color:#666;">
+            Select an option below to get started with your reservation.
+        </p>
+    </div>
+
+
+    <!-- BOOK / ADMIN CARDS -->
+
+    <div class="form-row" style="grid-template-columns:1fr 1fr;gap:30px;">
+
+        <a href="/book" style="text-decoration:none;color:inherit;">
+            <div class="card" style="text-align:center;cursor:pointer;">
+                <i class="fas fa-calendar-plus" style="font-size:4rem;color:var(--success-green);margin-bottom:20px;"></i>
+                <h3 style="font-size:1.8rem;color:var(--primary-blue);">Reserve a Venue</h3>
+                <p>Check availability and submit a new booking request for institutional events.</p>
+                <button class="btn-primary" style="margin-top:15px;">Open Booking Form</button>
+            </div>
+        </a>
+
+
+        <a href="/admin" style="text-decoration:none;color:inherit;">
+            <div class="card" style="text-align:center;cursor:pointer;">
+                <i class="fas fa-user-shield" style="font-size:4rem;color:var(--primary-blue);margin-bottom:20px;"></i>
+                <h3 style="font-size:1.8rem;color:var(--primary-blue);">Admin Panel</h3>
+                <p>Manage pending requests, assign incharges, and view the full schedule.</p>
+                <button class="btn-primary" style="margin-top:15px;background:#555;">Go to Dashboard</button>
+            </div>
+        </a>
+
+    </div>
+
+
+    <!-- HALL LIST -->
+
+    <div class="card" style="margin-top:40px;">
+        <h3 style="color:var(--primary-blue);border-bottom:2px solid var(--accent-gold);padding-bottom:10px;">
+            Available Venues
+        </h3>
+
+        <div class="checkbox-row" style="margin-top:20px;">
+            {% for hall in halls %}
+            <div class="req-item active" style="background:white;border:1px solid #eee;">
+                <i class="fas fa-landmark"></i> {{ hall.hall_name }}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+
+    <!-- NEW CALENDAR SECTION -->
+
+    <div class="card" style="margin-top:40px;">
+        <h3 style="color:var(--primary-blue);border-bottom:2px solid var(--accent-gold);padding-bottom:10px;">
+            Hall Availability Calendar
+        </h3>
+
+        <div id="calendar" style="margin-top:20px;"></div>
+    </div>
+
+</div>
+
+
+<footer class="footer">
+
+    <div class="footer-content">
+
+        <div class="footer-address">
+            <strong>CSIR-NIIST</strong><br>
+            Industrial Estate P.O, Pappanamcode<br>
+            Thiruvananthapuram - 695019
+        </div>
+
+        <div class="footer-social">
+            <a href="#"><i class="fab fa-facebook"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+            <a href="#"><i class="fab fa-Youtube"></i></a>
+        </div>
+
+    </div>
+
+    <div class="footer-bottom">
+        © 2026 CSIR-NIIST. All Rights Reserved.
+    </div>
+
+</footer>
+
+
+<!-- Calendar Script -->
+
+<script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js'></script>
+
+<script>
+
+document.addEventListener('DOMContentLoaded', function() {
+
+    var calendarEl = document.getElementById('calendar');
+
+    var calendar = new FullCalendar.Calendar(calendarEl, {
+
+        initialView: 'dayGridMonth',
+
+        events: '/api/calendar-data',
+
+        eventDisplay: 'block',
+
+        height: 500
+
+    });
+
+    calendar.render();
+
+});
+
+</script>
+
+</body>
+</html>
